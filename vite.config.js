@@ -20,8 +20,8 @@ export default defineConfig({
         name: 'Chore Champs',
         short_name: 'Chore Champs',
         description: 'Chore Champs - little helpers, big wins. A family chore and allowance board.',
-        theme_color: '#2F5BEA',
-        background_color: '#F5F7FF',
+        theme_color: '#F2E8D5',
+        background_color: '#F2E8D5',
         display: 'standalone',
         orientation: 'any',
         start_url: '/chore-board/',
@@ -33,7 +33,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,webmanifest,woff2}'],
         // Never cache the anonymous visit counter; always go to the network.
         runtimeCaching: [
           {

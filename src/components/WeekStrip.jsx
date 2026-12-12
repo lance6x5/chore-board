@@ -1,21 +1,32 @@
 import { WEEKDAY_SHORT, dayOfWeek, formatDay } from '../lib/dates.js';
+import { Sticker } from './Emblem.jsx';
 
-/** Seven little bars showing approved chores per day for a week. */
-export default function WeekStrip({ summary, today, color }) {
-  const max = Math.max(1, ...summary.perDay.map((d) => d.count));
+const MAX_STARS = 6;
+
+/** Sticker chart: one column per day, a gold star for every chore approved that day. */
+export default function WeekStrip({ summary, today }) {
   return (
-    <ol className="week-strip" style={{ '--kid': color }} aria-label="Chores approved each day this week">
-      {summary.perDay.map((d) => (
-        <li key={d.date} className={d.date === today ? 'is-today' : ''}>
-          <span className="bar-wrap" aria-hidden="true">
-            <span className="bar" style={{ height: `${(d.count / max) * 100}%` }} />
-          </span>
-          <span className="day-label">{WEEKDAY_SHORT[dayOfWeek(d.date)].slice(0, 2)}</span>
-          <span className="sr-only">
-            {formatDay(d.date)}: {d.count} chores, {d.points} points
-          </span>
-        </li>
-      ))}
+    <ol className="sticker-chart" aria-label="Gold stars earned each day this week">
+      {summary.perDay.map((d) => {
+        const shown = Math.min(d.count, MAX_STARS);
+        const future = d.date > today;
+        return (
+          <li key={d.date} className={`chart-day${d.date === today ? ' is-today' : ''}${future ? ' is-future' : ''}`}>
+            <span className="chart-label" aria-hidden="true">
+              {WEEKDAY_SHORT[dayOfWeek(d.date)]}
+            </span>
+            <span className="chart-cell" aria-hidden="true">
+              {Array.from({ length: shown }, (_, i) => (
+                <Sticker key={i} size={26} className={`tilt-${i % 3}`} />
+              ))}
+              {d.count > MAX_STARS && <span className="chart-more">+{d.count - MAX_STARS}</span>}
+            </span>
+            <span className="sr-only">
+              {formatDay(d.date, { weekday: 'long' })}: {d.count} {d.count === 1 ? 'star' : 'stars'}, {d.points} points
+            </span>
+          </li>
+        );
+      })}
     </ol>
   );
 }

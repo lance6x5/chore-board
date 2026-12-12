@@ -1,5 +1,8 @@
 import { useState } from 'react';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
+import Icon from '../components/Icon.jsx';
+import { Badge, emblemName } from '../components/Emblem.jsx';
+import { addStarter, availableStarters } from '../lib/starters.js';
 import { removeChore, saveChore } from '../lib/actions.js';
 import { FREQUENCIES, describeFrequency } from '../lib/schedule.js';
 import { WEEKDAY_LONG, WEEKDAY_SHORT } from '../lib/dates.js';
@@ -23,6 +26,7 @@ export default function Chores({ state, update, today, notify }) {
   const [draft, setDraft] = useState(null); // chore being edited (null = closed)
   const [toDelete, setToDelete] = useState(null);
   const kidById = Object.fromEntries(state.kids.map((k) => [k.id, k]));
+  const starters = availableStarters(state);
 
   return (
     <div className="stack">
@@ -41,21 +45,53 @@ export default function Chores({ state, update, today, notify }) {
       ) : (
         <div>
           <button type="button" className="btn primary" onClick={() => setDraft(blank(today))}>
-            + Add chore
+            <Icon name="plus" size={20} /> Add chore
           </button>
         </div>
+      )}
+
+      {!draft && starters.length > 0 && state.chores.length < 12 && (
+        <section className="starters" aria-labelledby="starters-title">
+          <h2 id="starters-title">Quick add a starter chore</h2>
+          <p className="muted small">
+            {state.kids.length
+              ? 'One tap adds it for every kid. You can edit points, days and kids afterwards.'
+              : 'Add your kids first so starter chores can be assigned to them.'}
+          </p>
+          <ul className="starter-list">
+            {starters.map((st) => (
+              <li key={st.name}>
+                <button
+                  type="button"
+                  className="starter"
+                  aria-label={`Add ${st.name}, ${st.points} points`}
+                  disabled={state.kids.length === 0}
+                  onClick={() => {
+                    update((s) => addStarter(s, st));
+                    notify(`Added "${st.name}" for ${state.kids.length === 1 ? state.kids[0].name : 'every kid'}.`);
+                  }}
+                >
+                  <Badge value={st.icon} size={36} />
+                  <span className="starter-name">{st.name}</span>
+                  <span className="starter-pts">+{st.points}</span>
+                  <Icon name="plus" size={18} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {state.kids.length === 0 && <p className="note">Tip: add kids first so you can assign chores to them.</p>}
 
       {state.chores.length === 0 ? (
-        <p className="card empty">No chores yet.</p>
+        <p className="empty-panel">No chores yet. Tap a starter chore above, or add your own.</p>
       ) : (
         <ul className="list">
           {state.chores.map((c) => (
             <li key={c.id} className={`list-item ${c.active === false ? 'is-paused' : ''}`}>
               <span className="list-icon" aria-hidden="true">
-                {c.icon || '⭐'}
+                <Badge value={c.icon} size={44} />
               </span>
               <div className="grow">
                 <strong>{c.name}</strong> {c.active === false && <span className="pill">Paused</span>}
@@ -66,10 +102,10 @@ export default function Chores({ state, update, today, notify }) {
               </div>
               <div className="row">
                 <button type="button" className="btn ghost small" onClick={() => setDraft(c)} aria-label={`Edit ${c.name}`}>
-                  Edit
+                  <Icon name="edit" size={18} /> Edit
                 </button>
                 <button type="button" className="btn ghost small danger-text" onClick={() => setToDelete(c)} aria-label={`Delete ${c.name}`}>
-                  Delete
+                  <Icon name="trash" size={18} /> Delete
                 </button>
               </div>
             </li>
@@ -129,13 +165,13 @@ function ChoreForm({ initial, kids, onSave, onCancel }) {
       </div>
 
       <fieldset className="picker">
-        <legend>Icon</legend>
-        <div className="emoji-grid">
+        <legend>Badge</legend>
+        <div className="emblem-grid">
           {CHORE_ICONS.map((icon) => (
-            <label key={icon} className="emoji-option">
+            <label key={icon} className="emblem-option" title={emblemName(icon)}>
               <input type="radio" name="chore-icon" value={icon} checked={c.icon === icon} onChange={() => set({ icon })} />
-              <span aria-hidden="true">{icon}</span>
-              <span className="sr-only">Icon {icon}</span>
+              <Badge value={icon} size={48} />
+              <span className="sr-only">{emblemName(icon)}</span>
             </label>
           ))}
         </div>
@@ -150,9 +186,7 @@ function ChoreForm({ initial, kids, onSave, onCancel }) {
             {kids.map((k) => (
               <label key={k.id} className="check-chip" style={{ '--kid': k.color }}>
                 <input type="checkbox" checked={c.kidIds.includes(k.id)} onChange={() => set({ kidIds: toggle(c.kidIds, k.id) })} />
-                <span>
-                  {k.avatar} {k.name}
-                </span>
+                <span>{k.name}</span>
               </label>
             ))}
           </div>

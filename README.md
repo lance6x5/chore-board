@@ -17,18 +17,22 @@ Live app: https://lance6x5.github.io/chore-board/
 
 ## Features
 
-- **Kid profiles** with emoji avatars and colors, big friendly chore cards, minimal text.
+- **Kid profiles** with a felt animal patch and a color each, and a board of big merit badges (one per chore) with minimal text.
+- **Badges and stickers**: an approved chore gets a gold star sticker, and every chore a kid has completed is sewn onto their
+  **sash** with a count (bronze, silver and gold rings at 5, 10 and 25).
 - **Parent mode** protected by a 4-6 digit PIN. Only a salted SHA-256 hash (Web Crypto) is stored.
   This is a light family lock, not real security.
 - **Chores** with points, assigned kids, and frequency: every day, specific weekdays, once a week, or one time.
-- **Approvals**: kids tap "done", parents approve or reject (with optional bonus points).
+  A dozen **starter chores** add for every kid in one tap.
+- **Approvals**: kids tap "done", parents approve or send back (with optional bonus points).
 - **Rewards** with point costs (e.g. "30 min screen time = 20 pts"). Kids can ask for a reward, or redeem
   it on the spot when a parent enters the PIN.
 - **Allowance** (optional): convert points to money (e.g. 10 pts = $1) with a running balance and cash-out.
-- **Motivation**: daily streaks, confetti when a chore is approved, weekly summary per kid.
+- **Motivation**: daily streaks, a weekly sticker chart, a celebration when a chore is approved, weekly summary per kid.
 - **Your data**: JSON export / import, reset all data (with confirmation).
 - Installable **PWA** that works offline, light and dark mode, keyboard and screen-reader friendly,
-  works in portrait phones and landscape tablets.
+  works in portrait phones and landscape tablets. The fonts (Baloo 2 and Andika, see
+  [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)) are bundled, so nothing loads from a font service.
 
 > **Data lives on one device.** Everything is stored in this browser's IndexedDB. Your chore data is never sent to a server;
 > the only outside request is an anonymous visit count (see [Privacy & analytics](#privacy--analytics)).

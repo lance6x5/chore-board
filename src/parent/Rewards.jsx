@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
+import Icon from '../components/Icon.jsx';
+import { EmblemGlyph, emblemName } from '../components/Emblem.jsx';
 import { removeReward, saveReward } from '../lib/actions.js';
 import { REWARD_ICONS } from '../lib/data.js';
 
@@ -29,7 +31,7 @@ export default function Rewards({ state, update, notify }) {
       ) : (
         <div className="row wrap">
           <button type="button" className="btn primary" onClick={() => setDraft({ name: '', icon: '🎁', cost: 20 })}>
-            + Add reward
+            <Icon name="plus" size={20} /> Add reward
           </button>
           {state.rewards.length === 0 && (
             <button
@@ -44,13 +46,13 @@ export default function Rewards({ state, update, notify }) {
       )}
 
       {state.rewards.length === 0 ? (
-        <p className="card empty">No rewards yet.</p>
+        <p className="empty-panel">No rewards yet. Rewards give points something to save up for: screen time, picking dinner, a trip out.</p>
       ) : (
         <ul className="list">
           {state.rewards.map((r) => (
             <li key={r.id} className="list-item">
-              <span className="list-icon" aria-hidden="true">
-                {r.icon}
+              <span className="list-icon prize-mini" aria-hidden="true">
+                <EmblemGlyph value={r.icon} size={30} />
               </span>
               <div className="grow">
                 <strong>{r.name}</strong>
@@ -58,10 +60,10 @@ export default function Rewards({ state, update, notify }) {
               </div>
               <div className="row">
                 <button type="button" className="btn ghost small" onClick={() => setDraft(r)} aria-label={`Edit ${r.name}`}>
-                  Edit
+                  <Icon name="edit" size={18} /> Edit
                 </button>
                 <button type="button" className="btn ghost small danger-text" onClick={() => setToDelete(r)} aria-label={`Delete ${r.name}`}>
-                  Delete
+                  <Icon name="trash" size={18} /> Delete
                 </button>
               </div>
             </li>
@@ -112,12 +114,12 @@ function RewardForm({ initial, onSave, onCancel }) {
       </div>
       <fieldset className="picker">
         <legend>Icon</legend>
-        <div className="emoji-grid">
+        <div className="emblem-grid">
           {REWARD_ICONS.map((icon) => (
-            <label key={icon} className="emoji-option">
+            <label key={icon} className="emblem-option prize-option" title={emblemName(icon)}>
               <input type="radio" name="reward-icon" value={icon} checked={r.icon === icon} onChange={() => setR({ ...r, icon })} />
-              <span aria-hidden="true">{icon}</span>
-              <span className="sr-only">Icon {icon}</span>
+              <EmblemGlyph value={icon} size={34} />
+              <span className="sr-only">{emblemName(icon)}</span>
             </label>
           ))}
         </div>

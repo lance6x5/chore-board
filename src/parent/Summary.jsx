@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Avatar from '../components/Avatar.jsx';
 import WeekStrip from '../components/WeekStrip.jsx';
+import Icon from '../components/Icon.jsx';
 import { addDays, formatDay } from '../lib/dates.js';
 import { balance, currentStreak, weeklySummary } from '../lib/points.js';
 
@@ -14,24 +15,24 @@ export default function Summary({ state, today }) {
     <div className="stack">
       <div className="row between wrap">
         <button type="button" className="btn ghost" onClick={() => setOffset((o) => o - 1)}>
-          ← Previous week
+          <Icon name="chevronLeft" size={20} /> Previous week
         </button>
-        <strong aria-live="polite">
+        <strong className="week-range" aria-live="polite">
           {formatDay(first.weekStart, { month: 'short', day: 'numeric' })} – {formatDay(first.weekEnd, { month: 'short', day: 'numeric' })}
         </strong>
         <button type="button" className="btn ghost" onClick={() => setOffset((o) => Math.min(0, o + 1))} disabled={offset === 0}>
-          Next week →
+          Next week <Icon name="chevronRight" size={20} />
         </button>
       </div>
 
       {state.kids.length === 0 ? (
-        <p className="card empty">Add kids to see their weekly summary.</p>
+        <p className="empty-panel">Add kids to see their weekly summary.</p>
       ) : (
         <ul className="summary-grid">
           {state.kids.map((kid) => {
             const s = weeklySummary(state, kid.id, ref);
             return (
-              <li key={kid.id} className="card stack summary-card" style={{ '--kid': kid.color }}>
+              <li key={kid.id} className="summary-card" style={{ '--kid': kid.color }}>
                 <div className="row">
                   <Avatar kid={kid} />
                   <h2>{kid.name}</h2>

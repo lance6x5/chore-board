@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import Avatar from '../components/Avatar.jsx';
+import Icon from '../components/Icon.jsx';
+import { Badge } from '../components/Emblem.jsx';
 import { resolveRedemption, reviewCompletion } from '../lib/actions.js';
 import { formatDay } from '../lib/dates.js';
 import { balance } from '../lib/points.js';
@@ -42,7 +44,15 @@ export default function Approvals({ state, update, notify, celebrate }) {
   }
 
   if (pending.length === 0 && requests.length === 0) {
-    return <p className="card empty">Nothing waiting. All caught up! ☕</p>;
+    return (
+      <div className="empty-panel">
+        <Icon name="checkCircle" size={32} />
+        <p>
+          <strong>All caught up.</strong> When a kid taps a chore or asks for a reward, it shows up here for you to
+          check.
+        </p>
+      </div>
+    );
   }
 
   return (
@@ -52,8 +62,8 @@ export default function Approvals({ state, update, notify, celebrate }) {
           <div className="row between wrap">
             <h2 id="pending-title">Chores to check ({pending.length})</h2>
             {pending.length > 1 && (
-              <button type="button" className="btn primary" onClick={approveAll}>
-                Approve all
+              <button type="button" className="btn success" onClick={approveAll}>
+                <Icon name="check" size={20} /> Approve all
               </button>
             )}
           </div>
@@ -66,13 +76,16 @@ export default function Approvals({ state, update, notify, celebrate }) {
                 <li key={c.id} className="list-item" style={{ '--kid': kid.color }}>
                   <Avatar kid={kid} />
                   <div className="grow">
-                    <strong>{chore ? `${chore.icon || ''} ${chore.name}` : 'Deleted chore'}</strong>
+                    <strong className="item-title">
+                      {chore && <Badge value={chore.icon} size={30} />}
+                      {chore ? chore.name : 'Deleted chore'}
+                    </strong>
                     <div className="muted small">
                       {kid.name} · {formatDay(c.date)} · {c.points} pts
                     </div>
                   </div>
                   <label className="field inline" htmlFor={bonusId}>
-                    <span>Bonus</span>
+                    <span>Bonus pts</span>
                     <input
                       id={bonusId}
                       type="number"
@@ -86,10 +99,10 @@ export default function Approvals({ state, update, notify, celebrate }) {
                   </label>
                   <div className="row">
                     <button type="button" className="btn success" onClick={() => review(c, true)}>
-                      Approve
+                      <Icon name="check" size={20} /> Approve
                     </button>
                     <button type="button" className="btn ghost" onClick={() => review(c, false)}>
-                      Reject
+                      <Icon name="redo" size={20} /> Send back
                     </button>
                   </div>
                 </li>
@@ -116,7 +129,7 @@ export default function Approvals({ state, update, notify, celebrate }) {
                   </div>
                   <div className="row">
                     <button type="button" className="btn success" onClick={() => resolve(r, true)}>
-                      Redeem
+                      <Icon name="gift" size={20} /> Hand it out
                     </button>
                     <button type="button" className="btn ghost" onClick={() => resolve(r, false)}>
                       Decline

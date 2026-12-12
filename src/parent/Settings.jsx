@@ -5,6 +5,7 @@ import { updateSettings } from '../lib/actions.js';
 import { downloadJson, readBackupFile } from '../lib/exportImport.js';
 import { createPinRecord, isValidPin, verifyPin } from '../lib/pin.js';
 import { LOCK_NOTE } from './ParentGate.jsx';
+import Icon from '../components/Icon.jsx';
 
 /** Allowance, PIN, backup/restore and reset. */
 export default function Settings({ state, update, replace, reset, notify }) {
@@ -140,14 +141,14 @@ function DataSettings({ state, replace, reset, notify }) {
       <p className="muted">Data lives only on this device. Export a backup regularly, or to move to another tablet.</p>
       <div className="row wrap">
         <button type="button" className="btn primary" onClick={() => downloadJson(state)}>
-          Export backup (JSON)
+          <Icon name="download" size={20} /> Export backup (JSON)
         </button>
         <button type="button" className="btn ghost" onClick={() => fileRef.current?.click()}>
-          Import backup
+          <Icon name="upload" size={20} /> Import backup
         </button>
         <input ref={fileRef} type="file" accept="application/json,.json" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={onFile} />
         <button type="button" className="btn danger" onClick={() => setConfirmReset(true)}>
-          Reset all data
+          <Icon name="trash" size={20} /> Reset all data
         </button>
       </div>
       {error && (

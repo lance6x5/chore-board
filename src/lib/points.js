@@ -119,3 +119,33 @@ export function weeklySummary(state, kidId, dateKey) {
     activeDays: perDay.filter((d) => d.count > 0).length,
   };
 }
+
+/** Badge levels: how many times a chore has been approved before its badge gets a new ring. */
+export const BADGE_LEVELS = [
+  { min: 25, name: 'gold' },
+  { min: 10, name: 'silver' },
+  { min: 5, name: 'bronze' },
+  { min: 1, name: 'felt' },
+];
+
+export function badgeLevel(count) {
+  return BADGE_LEVELS.find((l) => count >= l.min)?.name || null;
+}
+
+/**
+ * The kid's sash: one badge per chore they have had approved at least once,
+ * with how many times, most-earned first. Chores that were deleted are skipped.
+ */
+export function badgeCounts(state, kidId) {
+  const counts = new Map();
+  for (const c of state.completions) {
+    if (c.kidId !== kidId || c.status !== 'approved') continue;
+    counts.set(c.choreId, (counts.get(c.choreId) || 0) + 1);
+  }
+  const out = [];
+  for (const chore of state.chores) {
+    const count = counts.get(chore.id);
+    if (count) out.push({ chore, count, level: badgeLevel(count) });
+  }
+  return out.sort((a, b) => b.count - a.count || a.chore.name.localeCompare(b.chore.name));
+}

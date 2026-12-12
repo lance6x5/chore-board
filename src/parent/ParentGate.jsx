@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { createPinRecord, isValidPin, verifyPin } from '../lib/pin.js';
 import { updateSettings } from '../lib/actions.js';
+import Icon from '../components/Icon.jsx';
 
 export const LOCK_NOTE =
   'The parent PIN is a light family lock to keep little fingers out, not real security. Anyone with access to this device could reset it.';
@@ -9,14 +10,17 @@ export const LOCK_NOTE =
 export default function ParentGate({ state, update, onUnlock }) {
   const hasPin = Boolean(state.settings.pinHash);
   return (
-    <section className="card narrow stack" aria-labelledby="gate-title">
+    <section className="gate" aria-labelledby="gate-title">
+      <span className="gate-lock" aria-hidden="true">
+        <Icon name={hasPin ? 'lock' : 'key'} size={30} />
+      </span>
       {hasPin ? (
         <UnlockForm settings={state.settings} onUnlock={onUnlock} />
       ) : (
         <CreatePinForm update={update} onUnlock={onUnlock} />
       )}
       <p className="note">
-        <span aria-hidden="true">ℹ️</span> {LOCK_NOTE}
+        <Icon name="info" size={20} /> <span>{LOCK_NOTE}</span>
       </p>
     </section>
   );

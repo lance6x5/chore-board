@@ -1,9 +1,13 @@
 import { useState } from 'react';
 import Avatar from '../components/Avatar.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
+import Icon from '../components/Icon.jsx';
+import { Badge, emblemName } from '../components/Emblem.jsx';
 import { addKid, payOut, removeKid, updateKid } from '../lib/actions.js';
 import { AVATARS, KID_COLORS } from '../lib/data.js';
 import { balance, bestStreak, currentStreak, formatMoney, pointsToMoney } from '../lib/points.js';
+
+const COLOR_NAMES = ['Orange', 'Green', 'Blue', 'Purple', 'Pink', 'Teal', 'Amber', 'Indigo'];
 
 /** Manage kid profiles and (optionally) pay out allowance. */
 export default function Kids({ state, update, today, notify }) {
@@ -37,13 +41,13 @@ export default function Kids({ state, update, today, notify }) {
               })
             }
           >
-            + Add kid
+            <Icon name="plus" size={20} /> Add kid
           </button>
         </div>
       )}
 
       {state.kids.length === 0 ? (
-        <p className="card empty">No kids yet.</p>
+        <p className="empty-panel">No kids yet. Add each child who will use the board; they each get their own felt patch and color.</p>
       ) : (
         <ul className="list">
           {state.kids.map((k) => {
@@ -62,10 +66,10 @@ export default function Kids({ state, update, today, notify }) {
                 {settings.allowanceEnabled && <PayoutForm kid={k} state={state} update={update} notify={notify} />}
                 <div className="row">
                   <button type="button" className="btn ghost small" onClick={() => setDraft(k)} aria-label={`Edit ${k.name}`}>
-                    Edit
+                    <Icon name="edit" size={18} /> Edit
                   </button>
                   <button type="button" className="btn ghost small danger-text" onClick={() => setToDelete(k)} aria-label={`Delete ${k.name}`}>
-                    Delete
+                    <Icon name="trash" size={18} /> Delete
                   </button>
                 </div>
               </li>
@@ -142,13 +146,13 @@ function KidForm({ initial, onSave, onCancel }) {
         <input value={k.name} maxLength={40} onChange={(e) => { setK({ ...k, name: e.target.value }); setError(''); }} required autoFocus />
       </label>
       <fieldset className="picker">
-        <legend>Avatar</legend>
-        <div className="emoji-grid">
+        <legend>Patch</legend>
+        <div className="emblem-grid">
           {AVATARS.map((a) => (
-            <label key={a} className="emoji-option">
+            <label key={a} className="emblem-option" title={emblemName(a)}>
               <input type="radio" name="kid-avatar" value={a} checked={k.avatar === a} onChange={() => setK({ ...k, avatar: a })} />
-              <span aria-hidden="true">{a}</span>
-              <span className="sr-only">Avatar {a}</span>
+              <Badge value={a} color={k.color} size={48} />
+              <span className="sr-only">{emblemName(a)}</span>
             </label>
           ))}
         </div>
@@ -157,10 +161,10 @@ function KidForm({ initial, onSave, onCancel }) {
         <legend>Color</legend>
         <div className="row wrap">
           {KID_COLORS.map((c, i) => (
-            <label key={c} className="color-option" style={{ '--swatch': c }}>
+            <label key={c} className="color-option" style={{ '--swatch': c }} title={COLOR_NAMES[i]}>
               <input type="radio" name="kid-color" value={c} checked={k.color === c} onChange={() => setK({ ...k, color: c })} />
               <span className="swatch" aria-hidden="true" />
-              <span className="sr-only">Color {i + 1}</span>
+              <span className="sr-only">{COLOR_NAMES[i] || `Color ${i + 1}`}</span>
             </label>
           ))}
         </div>

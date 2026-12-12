@@ -7,6 +7,8 @@ import Feedback from './components/Feedback.jsx';
 import VisitCount from './components/VisitCount.jsx';
 import ParentGate from './parent/ParentGate.jsx';
 import ParentArea from './parent/ParentArea.jsx';
+import Icon from './components/Icon.jsx';
+import { FeltDefs } from './components/Emblem.jsx';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -57,7 +59,7 @@ export default function App() {
     view = kid ? <KidBoard {...ctx} kid={kid} /> : <Home {...ctx} />;
   } else if (inParent) {
     view = unlocked ? (
-      <ParentArea {...ctx} tab={route[1] || 'approvals'} onLock={() => setUnlocked(false)} />
+      <ParentArea {...ctx} tab={route[1] || (state.kids.length === 0 ? 'kids' : 'approvals')} onLock={() => setUnlocked(false)} />
     ) : (
       <ParentGate {...ctx} onUnlock={() => setUnlocked(true)} />
     );
@@ -67,12 +69,13 @@ export default function App() {
 
   return (
     <>
+      <FeltDefs />
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <header className="app-header">
+      <header className={`app-header${inParent ? ' is-parent' : ''}`}>
         <a className="brand" href={href('')} aria-label="Chore Champs home">
-          <img src={`${BASE}logo.svg`} alt="" width="44" height="44" />
+          <img src={`${BASE}logo.svg`} alt="" width="48" height="48" />
           <span className="brand-text">
             <span className="brand-name">Chore Champs</span>
             <span className="brand-tagline">Little helpers, big wins</span>
@@ -80,15 +83,15 @@ export default function App() {
         </a>
         <nav aria-label="Main" className="main-nav">
           <a href={href('')} className="nav-link" aria-current={!inParent ? 'page' : undefined}>
-            <span aria-hidden="true">🏠</span> Kids
+            <Icon name="home" /> Kids
           </a>
           {inParent && unlocked ? (
             <button type="button" className="nav-link" onClick={() => setUnlocked(false)}>
-              <span aria-hidden="true">🔒</span> Lock
+              <Icon name="lock" /> Lock
             </button>
           ) : (
             <a href={href('parent')} className="nav-link" aria-current={inParent ? 'page' : undefined}>
-              <span aria-hidden="true">🔑</span> Parent
+              <Icon name="key" /> Parent
             </a>
           )}
         </nav>
@@ -100,7 +103,7 @@ export default function App() {
         </p>
       )}
 
-      <main id="main" tabIndex={-1}>
+      <main id="main" tabIndex={-1} className={inParent ? 'is-parent' : undefined}>
         {view}
       </main>
 

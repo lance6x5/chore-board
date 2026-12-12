@@ -1,3 +1,4 @@
+import Icon from './Icon.jsx';
 import { buildIssueUrl } from '../lib/feedback.js';
 
 /** Footer feedback links that open pre-filled GitHub issue forms. */
@@ -12,17 +13,17 @@ export default function Feedback() {
       <div className="feedback-body">
         <ul className="row wrap feedback-links" aria-label="Feedback options">
           <li>
-            <a className="btn ghost small" href={buildIssueUrl('bug', info)} target="_blank" rel="noopener noreferrer">
-              🐞 Report a bug<span className="sr-only"> (opens in a new tab)</span>
+            <a className="btn quiet small" href={buildIssueUrl('bug', info)} target="_blank" rel="noopener noreferrer">
+              <Icon name="bug" size={18} /> Report a bug<span className="sr-only"> (opens in a new tab)</span>
             </a>
           </li>
           <li>
-            <a className="btn ghost small" href={buildIssueUrl('feature', info)} target="_blank" rel="noopener noreferrer">
-              💡 Request a feature<span className="sr-only"> (opens in a new tab)</span>
+            <a className="btn quiet small" href={buildIssueUrl('feature', info)} target="_blank" rel="noopener noreferrer">
+              <Icon name="bulb" size={18} /> Request a feature<span className="sr-only"> (opens in a new tab)</span>
             </a>
           </li>
         </ul>
-        <p className="small muted">Opens GitHub — a free GitHub account is required. Don't include personal data.</p>
+        <p className="small muted">Opens GitHub. A free GitHub account is required. Don&apos;t include personal data.</p>
       </div>
     </details>
   );
